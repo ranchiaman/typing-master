@@ -1,0 +1,87 @@
+<div class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 p-6 sm:p-8">
+  <div class="max-w-6xl mx-auto">
+    <!-- Header -->
+    <div class="mb-8">
+      <h1 class="text-4xl font-bold text-gray-800 dark:text-white mb-2">Typing Lessons</h1>
+      <p class="text-gray-600 dark:text-gray-300">Learn touch typing step-by-step</p>
+    </div>
+
+    <!-- Level Filter -->
+    <div class="mb-6 flex gap-2 flex-wrap">
+      <button
+        *ngFor="let level of levels"
+        (click)="filterByLevel(level)"
+        [ngClass]="{
+          'bg-blue-600 text-white': selectedLevel === level,
+          'bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200': selectedLevel !== level
+        }"
+        class="px-4 py-2 rounded-lg font-semibold transition hover:shadow"
+      >
+        {{ level === 'all' ? 'All' : level.charAt(0).toUpperCase() + level.slice(1) }}
+      </button>
+    </div>
+
+    <!-- Lessons Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div
+        *ngFor="let lesson of filteredLessons"
+        class="bg-white dark:bg-gray-800 rounded-lg shadow-lg hover:shadow-xl transition overflow-hidden"
+      >
+        <!-- Card Header -->
+        <div class="bg-gradient-to-r from-blue-500 to-indigo-600 p-4 sm:p-6 text-white">
+          <h3 class="text-lg sm:text-xl font-bold mb-2">{{ lesson.title }}</h3>
+          <p class="text-sm sm:text-base">{{ lesson.description }}</p>
+        </div>
+
+        <!-- Card Body -->
+        <div class="p-4 sm:p-6">
+          <p class="text-gray-600 dark:text-gray-300 text-sm mb-4">{{ lesson.instructions }}</p>
+
+          <!-- Progress Bar -->
+          <div *ngIf="getLessonProgress(lesson.id) as progress" class="mb-4">
+            <div class="flex justify-between text-sm mb-2">
+              <span>Progress</span>
+              <span class="font-semibold">{{ getProgressPercentage(lesson.id) }}%</span>
+            </div>
+            <div class="w-full bg-gray-300 rounded h-2">
+              <div
+                class="bg-gradient-to-r from-green-400 to-blue-500 h-2 rounded transition-all"
+                [style.width.%]="getProgressPercentage(lesson.id)"
+              ></div>
+            </div>
+            <div class="mt-2 text-xs text-gray-500">
+              <p>WPM: {{ progress.wpm }} | Accuracy: {{ progress.accuracy }}%</p>
+            </div>
+          </div>
+
+          <!-- Status -->
+          <div class="mb-4">
+            <p *ngIf="lesson.isCompleted" class="text-green-600 text-sm font-semibold">✓ Completed</p>
+            <p *ngIf="!lesson.isUnlocked" class="text-gray-500 text-sm">🔒 Locked</p>
+          </div>
+
+          <!-- Action Button -->
+          <button
+            *ngIf="canStartLesson(lesson)"
+            [routerLink]="['/lessons', lesson.id]"
+            class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded transition"
+          >
+            {{ lesson.isCompleted ? 'Practice' : 'Start' }}
+          </button>
+          <button
+            *ngIf="!canStartLesson(lesson)"
+            disabled
+            class="w-full bg-gray-400 text-gray-700 font-bold py-2 px-4 rounded cursor-not-allowed"
+          >
+            Locked
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="filteredLessons.length === 0" class="text-center py-12">
+      <p class="text-gray-500">No lessons available</p>
+    </div>
+  </div>
+</div>

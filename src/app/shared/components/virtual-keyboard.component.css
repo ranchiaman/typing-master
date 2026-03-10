@@ -1,0 +1,13 @@
+/* Virtual Keyboard Styles */
+:host {
+  display: block;
+}
+
+button {
+  transition: all 0.2s ease;
+  min-width: 40px;
+}
+
+button:active {
+  transform: scale(0.95);
+}

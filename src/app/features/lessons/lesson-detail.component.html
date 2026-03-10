@@ -1,0 +1,120 @@
+<div class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 p-8" *ngIf="lesson">
+  <div class="max-w-4xl mx-auto">
+    <!-- Breadcrumb -->
+    <nav class="mb-8 flex items-center gap-2 text-sm">
+      <a routerLink="/lessons" class="text-blue-600 hover:text-blue-800 font-semibold">Lessons</a>
+      <span class="text-gray-500">/</span>
+      <span class="text-gray-700 dark:text-gray-300">{{ lesson.title }}</span>
+    </nav>
+
+    <!-- Header -->
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 mb-8">
+      <div class="flex justify-between items-start mb-4">
+        <div>
+          <h1 class="text-4xl font-bold text-gray-800 dark:text-white mb-2">{{ lesson.title }}</h1>
+          <p class="text-gray-600 dark:text-gray-300 text-lg">{{ lesson.description }}</p>
+        </div>
+        <span [ngClass]="getLevelColor(lesson.level)" class="px-4 py-2 rounded-full font-semibold text-sm">
+          {{ lesson.level.charAt(0).toUpperCase() + lesson.level.slice(1) }}
+        </span>
+      </div>
+
+      <!-- Instructions -->
+      <div class="mt-6 bg-blue-50 dark:bg-blue-900 border-l-4 border-blue-500 p-4 rounded">
+        <p class="text-sm font-semibold text-blue-900 dark:text-blue-100 mb-2">Instructions</p>
+        <p class="text-blue-800 dark:text-blue-200">{{ lesson.instructions }}</p>
+      </div>
+    </div>
+
+    <!-- Typing Engine -->
+    <div *ngIf="!showResults" class="mb-8">
+      <app-typing-engine [textToType]="lesson.content" (complete)="onLessonComplete($event)"></app-typing-engine>
+    </div>
+
+    <!-- Results -->
+    <div *ngIf="showResults && testResults" class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 mb-8">
+      <h2 class="text-3xl font-bold text-gray-800 dark:text-white mb-8">Lesson Results</h2>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
+        <div class="text-center p-6 bg-blue-50 dark:bg-blue-900 rounded-lg">
+          <p class="text-gray-600 dark:text-gray-300 text-sm uppercase mb-2">WPM</p>
+          <p class="text-3xl font-bold text-blue-600 dark:text-blue-400">{{ testResults.wpm }}</p>
+        </div>
+        <div class="text-center p-6 bg-green-50 dark:bg-green-900 rounded-lg">
+          <p class="text-gray-600 dark:text-gray-300 text-sm uppercase mb-2">Accuracy</p>
+          <p class="text-3xl font-bold text-green-600 dark:text-green-400">{{ testResults.accuracy }}%</p>
+        </div>
+        <div class="text-center p-6 bg-yellow-50 dark:bg-yellow-900 rounded-lg">
+          <p class="text-gray-600 dark:text-gray-300 text-sm uppercase mb-2">Correct</p>
+          <p class="text-3xl font-bold text-yellow-600 dark:text-yellow-400">{{ testResults.correctChars }}</p>
+        </div>
+        <div class="text-center p-6 bg-red-50 dark:bg-red-900 rounded-lg">
+          <p class="text-gray-600 dark:text-gray-300 text-sm uppercase mb-2">Errors</p>
+          <p class="text-3xl font-bold text-red-600 dark:text-red-400">{{ testResults.incorrectChars }}</p>
+        </div>
+      </div>
+
+      <!-- Completion Status -->
+      <div
+        *ngIf="testResults.accuracy >= 95"
+        class="bg-green-100 dark:bg-green-900 border-l-4 border-green-500 p-4 rounded mb-8"
+      >
+        <p class="text-green-700 dark:text-green-200 font-bold">🎉 Lesson Complete!</p>
+        <p class="text-green-600 dark:text-green-300 text-sm mt-1">You've successfully completed this lesson!</p>
+      </div>
+
+      <div *ngIf="testResults.accuracy < 95" class="bg-yellow-100 dark:bg-yellow-900 border-l-4 border-yellow-500 p-4 rounded mb-8">
+        <p class="text-yellow-700 dark:text-yellow-200 font-bold">Keep Practicing!</p>
+        <p class="text-yellow-600 dark:text-yellow-300 text-sm mt-1">
+          You need 95% accuracy to complete this lesson. Current: {{ testResults.accuracy }}%
+        </p>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex gap-4 justify-center">
+        <button
+          (click)="restartLesson()"
+          class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg transition-colors"
+        >
+          Try Again
+        </button>
+        <button
+          *ngIf="nextLesson && testResults.accuracy >= 95"
+          [routerLink]="['/lessons', nextLesson.id]"
+          class="px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-bold rounded-lg transition-colors"
+        >
+          Next Lesson →
+        </button>
+        <button
+          routerLink="/lessons"
+          class="px-6 py-3 bg-gray-600 hover:bg-gray-700 text-white font-bold rounded-lg transition-colors"
+        >
+          Back to Lessons
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="flex gap-4 justify-between mt-8">
+      <button
+        *ngIf="previousLesson"
+        [routerLink]="['/lessons', previousLesson.id]"
+        class="px-6 py-2 bg-gray-600 hover:bg-gray-700 text-white font-semibold rounded-lg transition-colors"
+      >
+        ← Previous: {{ previousLesson.title }}
+      </button>
+      <div *ngIf="!previousLesson"></div>
+      <button
+        *ngIf="nextLesson && !showResults"
+        [routerLink]="['/lessons', nextLesson.id]"
+        class="px-6 py-2 bg-gray-600 hover:bg-gray-700 text-white font-semibold rounded-lg transition-colors"
+      >
+        Next: {{ nextLesson.title }} →
+      </button>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="!lesson" class="min-h-screen flex items-center justify-center">
+  <p class="text-gray-600 dark:text-gray-400 text-lg">Loading lesson...</p>
+</div>

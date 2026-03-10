@@ -1,5 +1,37 @@
-<div class="container">
-  <h1>{{ title }}</h1>
-  <p>Welcome to your Angular starter app!</p>
-</div>
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
+  <!-- Navigation -->
+  <nav class="bg-white dark:bg-gray-800 shadow-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-8 py-4">
+      <div class="flex items-center justify-between">
+        <a routerLink="/dashboard" class="flex items-center gap-3 text-2xl font-bold text-blue-600 hover:text-blue-700">
+          <span>⌨️</span>
+          <span class="hidden sm:inline">Typing Master</span>
+        </a>
+        
+        <div class="hidden md:flex gap-8">
+          <a routerLink="/dashboard" routerLinkActive="border-b-2 border-blue-600" class="text-gray-700 dark:text-gray-300 py-2">
+            Dashboard
+          </a>
+          <a routerLink="/lessons" routerLinkActive="border-b-2 border-blue-600" class="text-gray-700 dark:text-gray-300 py-2">
+            Lessons
+          </a>
+          <a routerLink="/typing-test" routerLinkActive="border-b-2 border-blue-600" class="text-gray-700 dark:text-gray-300 py-2">
+            Tests
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
 
+  <!-- Main Content -->
+  <main class="flex-1">
+    <router-outlet></router-outlet>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-gray-900 text-gray-400 py-8">
+    <div class="max-w-7xl mx-auto px-8 text-center">
+      <p>© 2024 Typing Master. All data stored locally.</p>
+    </div>
+  </footer>
+</div>

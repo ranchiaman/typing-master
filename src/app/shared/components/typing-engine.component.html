@@ -1,0 +1,62 @@
+<div class="w-full max-w-4xl mx-auto bg-white dark:bg-gray-900 rounded-lg shadow-lg p-8">
+  <!-- Metrics Bar -->
+  <div class="grid grid-cols-5 gap-4 mb-8 bg-gray-100 dark:bg-gray-800 rounded-lg p-4">
+    <div class="text-center">
+      <p class="text-gray-600 dark:text-gray-400 text-xs uppercase">WPM</p>
+      <p class="text-2xl font-bold text-blue-600">{{ (wpm$ | async) ?? 0 }}</p>
+    </div>
+    <div class="text-center">
+      <p class="text-gray-600 dark:text-gray-400 text-xs uppercase">Accuracy</p>
+      <p class="text-2xl font-bold text-green-600">{{ (accuracy$ | async) ?? 100 }}%</p>
+    </div>
+    <div class="text-center">
+      <p class="text-gray-600 dark:text-gray-400 text-xs uppercase">Time</p>
+      <p class="text-2xl font-bold text-purple-600">{{ formatTime((elapsedTime$ | async) ?? 0) }}</p>
+    </div>
+    <div class="text-center">
+      <p class="text-gray-600 dark:text-gray-400 text-xs uppercase">Progress</p>
+      <p class="text-2xl font-bold text-orange-600">{{ currentPosition }}/{{ textToType.length }}</p>
+    </div>
+    <div class="text-center" *ngIf="duration">
+      <p class="text-gray-600 dark:text-gray-400 text-xs uppercase">Time Left</p>
+      <p class="text-2xl font-bold text-red-600">{{ formatTime(timeRemaining) }}</p>
+    </div>
+  </div>
+
+  <!-- Text Display -->
+  <div #textDisplay class="bg-gray-50 dark:bg-gray-800 p-6 rounded-lg mb-6 min-h-24 max-h-32 overflow-y-auto border-2 border-gray-300 dark:border-gray-600">
+    <p class="text-lg leading-relaxed text-gray-800 dark:text-gray-200 font-mono">
+      <span *ngFor="let char of textToTypeArray; let i = index" [ngClass]="getCharClass(i)">{{ char }}</span>
+    </p>
+  </div>
+
+  <!-- Hidden Input -->
+  <input
+    #textInput
+    type="text"
+    class="sr-only"
+    (keydown)="onKeyPress($event)"
+    [disabled]="isCompleted"
+  />
+
+  <!-- Virtual Keyboard -->
+  <div class="mb-8">
+    <app-virtual-keyboard [currentChar]="textToType[currentPosition] || ''"></app-virtual-keyboard>
+  </div>
+
+  <!-- Status Message -->
+  <div *ngIf="isCompleted" class="bg-green-100 dark:bg-green-900 border-l-4 border-green-500 p-4 mb-6">
+    <p class="text-green-700 dark:text-green-200 font-bold">Test Completed!</p>
+    <p class="text-green-600 dark:text-green-300 text-sm mt-1">View your results above.</p>
+  </div>
+
+  <!-- Controls -->
+  <div class="flex gap-4 justify-center">
+    <button
+      (click)="resetTest()"
+      class="px-6 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors font-semibold"
+    >
+      {{ isCompleted ? 'Try Again' : 'Reset' }}
+    </button>
+  </div>
+</div>
